@@ -1,0 +1,131 @@
+{
+  "_nota": "Copie como empresa.json y llene los valores 'PENDIENTE'. Documento SIN CAI = comprobante interno, NO factura fiscal ante la SAR.",
+  "_version_kit": "1.0",
+
+  "empresa": {
+    "nombre_comercial": "PENDIENTE",
+    "razon_social": "PENDIENTE",
+    "rtn": "PENDIENTE",
+    "direccion": "PENDIENTE",
+    "ciudad": "PENDIENTE",
+    "departamento": "PENDIENTE",
+    "pais": "Honduras",
+    "pais_iso": "HN",
+    "telefono": "PENDIENTE",
+    "correo": "PENDIENTE",
+    "logo": "logo.png",
+    "zona_horaria": "America/Tegucigalpa",
+    "idioma": "es"
+  },
+
+  "sucursales": [
+    { "id": "S01", "nombre": "Principal",       "establecimiento": "001", "punto_emision": "001", "direccion": "PENDIENTE", "telefono": "PENDIENTE", "activa": true,  "controla_inventario": true },
+    { "id": "S02", "nombre": "Sucursal 2",      "establecimiento": "002", "punto_emision": "001", "direccion": "PENDIENTE", "telefono": "PENDIENTE", "activa": false, "controla_inventario": false },
+    { "id": "S03", "nombre": "Sucursal 3",      "establecimiento": "003", "punto_emision": "001", "direccion": "PENDIENTE", "telefono": "PENDIENTE", "activa": false, "controla_inventario": false },
+    { "id": "S04", "nombre": "Sucursal 4",      "establecimiento": "004", "punto_emision": "001", "direccion": "PENDIENTE", "telefono": "PENDIENTE", "activa": false, "controla_inventario": false },
+    { "id": "WEB", "nombre": "Tienda en línea", "establecimiento": "005", "punto_emision": "001", "direccion": "Página web", "telefono": "PENDIENTE", "activa": false, "controla_inventario": false }
+  ],
+
+  "documento": {
+    "nombre": "Factura",
+    "formato_numero": "000-001-01-00000000",
+    "partes_numero": {
+      "establecimiento": "3 dígitos, de la sucursal (001-005)",
+      "punto_emision": "3 dígitos, 001 = caja 1",
+      "tipo_documento": "01",
+      "correlativo_digitos": 8
+    },
+    "ejemplo": "001-001-01-00000001",
+    "correlativo_por": "cada sucursal y caja lleva su propia cuenta",
+    "numero_inicial": 1,
+    "papel_caja": "ticket 80 mm",
+    "papel_oficina": "carta (PDF)",
+    "leyenda": "Este documento no es una factura fiscal."
+  },
+
+  "moneda": { "codigo": "HNL", "nombre": "Lempira", "simbolo": "L", "decimales": 2, "separador_miles": ",", "separador_decimal": "." },
+
+  "impuesto": {
+    "nombre": "ISV",
+    "tasa": 15,
+    "precios_incluyen_isv": true,
+    "otras_tasas": [
+      { "nombre": "ISV 18%", "tasa": 18, "activa": false, "nota": "bebidas alcohólicas, cigarrillos, boletos aéreos: confirme con su contador" },
+      { "nombre": "Exento",  "tasa": 0,  "activa": true }
+    ]
+  },
+
+  "cliente": {
+    "por_defecto": "Consumidor final",
+    "campos": ["nombre", "telefono", "correo", "direccion"],
+    "rtn": {
+      "activo": true,
+      "obligatorio": false,
+      "pregunta": "¿Desea su comprobante con RTN?",
+      "digitos": 14,
+      "solo_numeros": true,
+      "patron": "^[0-9]{14}$",
+      "ejemplo": "08011990123456",
+      "nombre_o_razon_social_obligatorio_si_hay_rtn": true,
+      "si_no_tiene_rtn": "Consumidor final",
+      "mostrar_en_documento": true,
+      "guardar_para_proximas_compras": true
+    }
+  },
+
+  "compra_exonerada": {
+    "activo": true,
+    "obligatorio": false,
+    "campos": [
+      { "clave": "no_orden_compra_exenta",           "etiqueta": "No. Orden de Compra Exenta" },
+      { "clave": "no_constancia_registro_exonerado", "etiqueta": "No. Constancia Registro Exonerado" },
+      { "clave": "no_registro_sag",                  "etiqueta": "No. Registro SAG" }
+    ],
+    "si_hay_alguno": "no se cobra ISV (la línea va como exonerada)",
+    "mostrar_en_documento": true
+  },
+
+  "totales": [
+    { "clave": "subtotal_gravado_15", "etiqueta": "Importe gravado 15%" },
+    { "clave": "subtotal_exento",     "etiqueta": "Importe exento" },
+    { "clave": "subtotal_exonerado",  "etiqueta": "Importe exonerado" },
+    { "clave": "descuentos",          "etiqueta": "Descuentos y rebajas" },
+    { "clave": "isv_15",              "etiqueta": "ISV 15%" },
+    { "clave": "total",               "etiqueta": "Total a pagar" }
+  ],
+
+  "pagos": {
+    "metodos": [
+      { "clave": "efectivo",      "etiqueta": "Efectivo",      "activo": true },
+      { "clave": "transferencia", "etiqueta": "Transferencia", "activo": true },
+      { "clave": "tarjeta_pos",   "etiqueta": "Tarjeta (POS)", "activo": true,
+        "datos_en_comprobante": ["no_autorizacion", "ultimos_4_digitos", "marca_tarjeta"],
+        "nunca_guardar": ["numero_completo", "fecha_vencimiento", "cvv"] },
+      { "clave": "pixelpay",      "etiqueta": "PixelPay (en línea)", "activo": false }
+    ],
+    "cuotas": {
+      "permitidas": false,
+      "prima_minima_porcentaje": "PENDIENTE",
+      "numero_maximo_cuotas": "PENDIENTE",
+      "frecuencia": "mensual",
+      "recargo_porcentaje": 0
+    }
+  },
+
+  "descuentos": { "permitidos": true, "maximo_porcentaje": "PENDIENTE" },
+  "entrega": ["pdf", "whatsapp", "correo", "ticket_impreso"],
+
+  "factura_electronica_sar": {
+    "norma": "Acuerdo SAR 739-2026, La Gaceta No. 37,314 (7-dic-2026)",
+    "obligatoria_hoy": false,
+    "nota": "Campos reservados. Se llenan cuando la empresa use un proveedor autorizado por el SAR. Invoice Ninja y OSPOS no lo hacen solos.",
+    "campos_reservados": {
+      "codigo_caee": null,
+      "firma_electronica": null,
+      "codigo_qr": null,
+      "estado_envio_sar": null,
+      "fecha_envio_sar": null
+    },
+    "plazo_envio_sar_horas": 24
+  }
+}

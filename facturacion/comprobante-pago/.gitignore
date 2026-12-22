@@ -1,0 +1,9 @@
+# Datos reales de la empresa: NUNCA al repositorio
+config.json
+datos/
+comprobantes/
+*.db
+*.csv
+__pycache__/
+*.pyc
+.venv/

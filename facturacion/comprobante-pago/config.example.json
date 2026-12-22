@@ -1,0 +1,32 @@
+{
+  "_nota": "Copie este archivo como config.json y llene los datos de la empresa. config.json NO se sube al repositorio.",
+
+  "empresa": {
+    "nombre_comercial": "NOMBRE DE LA EMPRESA",
+    "rtn": "00000000000000",
+    "direccion": "Dirección principal",
+    "telefono": "0000-0000"
+  },
+
+  "sucursales": [
+    { "id": "S01", "nombre": "Principal", "establecimiento": "001", "direccion": "Dirección de la sucursal", "telefono": "0000-0000" },
+    { "id": "S02", "nombre": "Sucursal 2", "establecimiento": "002", "direccion": "Dirección de la sucursal 2", "telefono": "0000-0000" }
+  ],
+  "sucursal_por_defecto": "S01",
+
+  "numeracion": {
+    "prefijo": "RP",
+    "digitos": 8,
+    "inicio": 1,
+    "_formato": "RP-001-00000001 (prefijo - sucursal - correlativo). Cada sucursal lleva su propia cuenta."
+  },
+
+  "moneda": { "codigo": "HNL", "simbolo": "L" },
+
+  "formas_pago": ["efectivo", "transferencia", "tarjeta_pos", "tarjeta_pixelpay", "deposito", "cheque"],
+
+  "leyenda": "Este documento no es una factura fiscal.",
+
+  "base_datos": "datos/comprobantes.db",
+  "carpeta_pdf": "comprobantes"
+}

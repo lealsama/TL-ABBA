@@ -1,0 +1,153 @@
+# Kit de facturación: Invoice Ninja v5 + OSPOS
+# Basado en los archivos oficiales:
+#   - invoiceninja/dockerfiles (rama "debian", carpeta debian/)
+#   - opensourcepos/opensourcepos (rama master, docker-compose.yml y docker/docker-mysql.yml)
+# Todos los valores salen del archivo .env (lo crea instalar.sh).
+#
+# Uso normal:            docker compose up -d
+# Con HTTPS automático:  docker compose --profile https up -d
+
+name: kitfacturacion
+
+services:
+  # ---------------- INVOICE NINJA ----------------
+  app:   # se llama "app" porque nginx/laravel.conf usa fastcgi_pass app:9000 (igual que el oficial)
+    image: invoiceninja/invoiceninja-debian:${IN_TAG:-latest}
+    restart: unless-stopped
+    env_file:
+      - ./invoiceninja.env
+    volumes:
+      - in_public:/var/www/html/public
+      - in_storage:/var/www/html/storage
+    depends_on:
+      in_mysql:
+        condition: service_healthy
+      in_redis:
+        condition: service_healthy
+    networks: [facturas]
+
+  in_nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "${PUERTO_IP:-0.0.0.0}:${PUERTO_FACTURAS:-8080}:80"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+      - in_public:/var/www/html/public:ro
+      - in_storage:/var/www/html/storage:ro
+    depends_on:
+      app:
+        condition: service_healthy   # el healthcheck viene dentro de la imagen oficial
+    networks: [facturas, proxy]
+
+  in_mysql:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${IN_DB_NOMBRE}
+      MYSQL_USER: ${IN_DB_USUARIO}
+      MYSQL_PASSWORD: ${IN_DB_CLAVE}
+      MYSQL_ROOT_PASSWORD: ${IN_DB_CLAVE_ROOT}
+    volumes:
+      - in_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${IN_DB_USUARIO}", "-p${IN_DB_CLAVE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [facturas]
+
+  in_redis:
+    image: redis:alpine
+    restart: unless-stopped
+    volumes:
+      - in_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+    networks: [facturas]
+
+  # ---------------- OSPOS (caja) ----------------
+  ospos:
+    image: jekkos/opensourcepos:${OSPOS_TAG:-master}
+    restart: always
+    depends_on:
+      - ospos_db
+    ports:
+      - "${PUERTO_IP:-0.0.0.0}:${PUERTO_CAJA:-8081}:80"
+    command: ["sh", "-c", "exec apache2-foreground"]
+    volumes:
+      # Carpeta con el .env de OSPOS (encryption.key y throttle.key). La llena instalar.sh.
+      - type: bind
+        source: ./docker-config
+        target: /run/ospos-config
+      - type: volume
+        source: ospos_uploads
+        target: /app/public/uploads
+      - type: volume
+        source: ospos_logs
+        target: /app/writable/logs
+    environment:
+      - OSPOS_ENV_DIR=/run/ospos-config
+      - OSPOS_ENV_GROUP=www-data
+      - CI_ENVIRONMENT=production
+      - ALLOWED_HOSTNAMES=${OSPOS_HOSTS_PERMITIDOS}
+      - FORCE_HTTPS=${OSPOS_FORZAR_HTTPS:-false}
+      - PHP_TIMEZONE=${ZONA_HORARIA:-America/Tegucigalpa}
+      - MYSQL_USERNAME=${OSPOS_DB_USUARIO}
+      - MYSQL_PASSWORD=${OSPOS_DB_CLAVE}
+      - MYSQL_DB_NAME=${OSPOS_DB_NOMBRE}
+      - MYSQL_HOST_NAME=ospos_db
+      - THROTTLE_KEY=${OSPOS_THROTTLE_KEY}
+    networks: [caja, proxy]
+
+  ospos_db:
+    image: ${OSPOS_DB_IMAGE:-mariadb:10.6}
+    restart: always
+    expose:
+      - "3306"
+    volumes:
+      - ospos_mysql:/var/lib/mysql:rw
+    environment:
+      - MYSQL_ROOT_PASSWORD=${OSPOS_DB_CLAVE_ROOT}
+      - MYSQL_DATABASE=${OSPOS_DB_NOMBRE}
+      - MYSQL_USER=${OSPOS_DB_USUARIO}
+      - MYSQL_PASSWORD=${OSPOS_DB_CLAVE}
+      - MARIADB_AUTO_UPGRADE=1
+    networks: [caja]
+
+  # ---------------- HTTPS automático (opcional) ----------------
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMINIO_FACTURAS=${DOMINIO_FACTURAS}
+      - DOMINIO_CAJA=${DOMINIO_CAJA}
+      - CORREO_TLS=${CORREO_TLS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - in_nginx
+      - ospos
+    networks: [proxy]
+
+networks:
+  facturas:
+  caja:
+  proxy:
+
+volumes:
+  in_public:
+  in_storage:
+  in_mysql_data:
+  in_redis_data:
+  ospos_uploads:
+  ospos_logs:
+  ospos_mysql:
+  caddy_data:
+  caddy_config:

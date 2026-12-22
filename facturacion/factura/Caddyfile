@@ -1,0 +1,13 @@
+# HTTPS automático (Let's Encrypt). Solo se usa con: docker compose --profile https up -d
+# Los nombres salen del .env (DOMINIO_FACTURAS, DOMINIO_CAJA, CORREO_TLS).
+{
+	email {$CORREO_TLS}
+}
+
+{$DOMINIO_FACTURAS} {
+	reverse_proxy in_nginx:80
+}
+
+{$DOMINIO_CAJA} {
+	reverse_proxy ospos:80
+}

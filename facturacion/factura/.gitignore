@@ -1,0 +1,10 @@
+﻿# Datos reales y secretos: NUNCA al repositorio
+.env
+empresa.json
+config.tar.gz
+respaldos/
+*.sql
+*.sql.gz
+*.tar.gz
+__pycache__/
+*.pyc
